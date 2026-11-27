@@ -8,7 +8,7 @@ const can=p=>{const c=S.companies.find(x=>x.id===S.cid);return !!c&&PERM[c.role]
 const root=document.getElementById('app');
 
 function h(tag,attrs,...kids){const e=document.createElement(tag);
- for(const[k,v]of Object.entries(attrs||{})){if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(v===true)e.setAttribute(k,'');else if(v!==false&&v!=null)e.setAttribute(k,v)}
+ for(const[k,v]of Object.entries(attrs||{})){if(k.startsWith('aria-'))e.setAttribute(k,String(v));else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(v===true)e.setAttribute(k,'');else if(v!==false&&v!=null)e.setAttribute(k,v)}
  for(const c of kids.flat())if(c!=null&&c!==false)e.append(c.nodeType?c:document.createTextNode(c));return e}
 let tt;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3500)}
 async function api(method,url,body,raw){
@@ -42,7 +42,7 @@ function viewAuth(mode='login'){
 /* ---------- aplicação ---------- */
 async function load(){
  try{const d=await api('GET','/api/me');S.user=d.user;S.csrf=d.csrf;S.companies=d.companies}
- catch(e){if(e.status===401){return viewAuth()}toast(e.message);return}
+ catch(e){if(e.status===401){return viewAuth()}root.replaceChildren(h('div',{style:'padding:2rem;max-width:60ch'},h('h2',{},'Não foi possível carregar'),h('p',{class:'err'},e.message),h('p',{},'Abra o site pelo servidor (npm start), em http://localhost:3000. Não abra o index.html direto do arquivo. Confirme também que o banco está de pé e que o npm run migrate foi executado.')));return}
  if(!S.companies.some(c=>c.id===S.cid))S.cid=S.companies[0]?.id||null;
  if(!can('audit:read')&&S.tab==='auditoria'||!can('doc:read')&&S.tab!=='documentos')S.tab='documentos';
  render()}
@@ -84,7 +84,7 @@ async function tabDocs(base){
     can('doc:write')&&h('label',{class:'btn small',style:'margin:0'},d.versao?'Nova versão':'Enviar arquivo',h('input',{type:'file',hidden:true,onchange:async ev=>{
      const file=ev.target.files[0];if(!file)return;
      if(file.size>20*1024*1024){toast('O arquivo excede 20 MB');return}
-     try{await api('PUT',`${base}/documents/${d.id}/versions`,undefined,{body:file,headers:{'X-Filename':encodeURIComponent(file.name),'Content-Type':'application/octet-stream'}});toast('Versão enviada');loadTab()}catch(e){toast(e.message)}}}))))))))));
+     try{await api('PUT',`${base}/documents/${d.id}/versions`,undefined,{body:file,headers:{'X-Filename':encodeURIComponent(file.name),'Content-Type':'application/octet-stream'}});toast('Versão enviada');loadTab()}catch(e){toast(e.message)}}})))))))));
  return out}
 
 async function tabMembers(base){
