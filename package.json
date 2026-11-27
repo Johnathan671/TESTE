@@ -1,0 +1,3 @@
+{"name":"ativa","private":true,"engines":{"node":">=20.6"},
+"scripts":{"start":"node --env-file=.env server.js","migrate":"node --env-file=.env scripts/migrate.js","test":"node --env-file=.env --test tests/"},
+"dependencies":{"express":"^5.1.0","pg":"^8.13.0"}}
